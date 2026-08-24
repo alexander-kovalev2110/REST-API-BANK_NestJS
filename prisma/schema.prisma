@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model customers {
+  id           Int            @id @default(autoincrement())
+  name         String         @unique(map: "UNIQ_62534E215E237E06") @db.VarChar(255)
+  pw           String         @db.VarChar(255)
+  transactions transactions[]
+}
+
+model doctrine_migration_versions {
+  version        String    @id
+  executed_at    DateTime? @db.DateTime(0)
+  execution_time Int?
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model transactions {
+  id          Int       @id @default(autoincrement())
+  customer_id Int
+  amount      Float
+  date        DateTime  @db.DateTime(0)
+  customers   customers @relation(fields: [customer_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_EAA81A4C9395C3F3")
+
+  @@index([customer_id], map: "IDX_EAA81A4C9395C3F3")
+}
