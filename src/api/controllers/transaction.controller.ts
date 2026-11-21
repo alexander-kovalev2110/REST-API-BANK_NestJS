@@ -1,4 +1,17 @@
-import { Controller, Post, Patch, Delete, Get, Body, Param, Query, UseGuards, HttpCode, HttpStatus, ParseIntPipe } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Patch,
+  Delete,
+  Get,
+  Body,
+  Param,
+  Query,
+  UseGuards,
+  HttpCode,
+  HttpStatus,
+  ParseIntPipe,
+} from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { JwtAuthGuard } from '../guards/JwtAuthGuard';
 import { CurrentUser } from '../decorators/CurrentUser';
@@ -38,10 +51,11 @@ export class TransactionController {
     @CurrentUser() customer: Customer,
     @Param('transactionId', ParseIntPipe) transactionId: number,
     @Body() dto: AmountTransactionRequest,
-  ): Promise<TransactionView> {
-    return this.commandBus.execute<UpdateTransactionCommand, TransactionView>(
-      new UpdateTransactionCommand(customer, transactionId, dto.amount),
-    );
+  ): Promise<TransactionListView> {
+    return this.commandBus.execute<
+      UpdateTransactionCommand,
+      TransactionListView
+    >(new UpdateTransactionCommand(customer, transactionId, dto.amount));
   }
 
   @Delete(':transactionId')
@@ -49,10 +63,11 @@ export class TransactionController {
   async delete(
     @CurrentUser() customer: Customer,
     @Param('transactionId', ParseIntPipe) transactionId: number,
-  ): Promise<{ success: boolean }> {
-    return this.commandBus.execute<DeleteTransactionCommand, { success: boolean }>(
-      new DeleteTransactionCommand(customer, transactionId),
-    );
+  ): Promise<TransactionListView> {
+    return this.commandBus.execute<
+      DeleteTransactionCommand,
+      TransactionListView
+    >(new DeleteTransactionCommand(customer, transactionId));
   }
 
   @Get(':transactionId')
@@ -60,8 +75,8 @@ export class TransactionController {
   async getOne(
     @CurrentUser() customer: Customer,
     @Param('transactionId', ParseIntPipe) transactionId: number,
-  ): Promise<TransactionView> {
-    return this.queryBus.execute<GetTransactionQuery, TransactionView>(
+  ): Promise<TransactionListView> {
+    return this.queryBus.execute<GetTransactionQuery, TransactionListView>(
       new GetTransactionQuery(customer, transactionId),
     );
   }
@@ -76,7 +91,9 @@ export class TransactionController {
     return this.queryBus.execute<GetTransactionListQuery, TransactionListView>(
       new GetTransactionListQuery(
         customer,
-        query.amount !== undefined && query.amount !== null ? query.amount : null,
+        query.amount !== undefined && query.amount !== null
+          ? query.amount
+          : null,
         parsedDate,
         query.page || 1,
         query.limit || 10,

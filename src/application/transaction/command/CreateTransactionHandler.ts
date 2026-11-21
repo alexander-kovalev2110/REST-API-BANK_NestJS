@@ -6,7 +6,9 @@ import type { TransactionRepository } from '../../../domain/transaction/Transact
 import { Inject } from '@nestjs/common';
 
 @CommandHandler(CreateTransactionCommand)
-export class CreateTransactionHandler implements ICommandHandler<CreateTransactionCommand> {
+export class CreateTransactionHandler
+  implements ICommandHandler<CreateTransactionCommand>
+{
   constructor(
     @Inject('TransactionRepository')
     private readonly transactionRepository: TransactionRepository,
@@ -21,7 +23,7 @@ export class CreateTransactionHandler implements ICommandHandler<CreateTransacti
       saved.getId()!,
       saved.getCustomer().getId()!,
       saved.getAmount(),
-      saved.getDate().toISOString(),
+      saved.getDate().toISOString().split('T')[0],
     );
   }
 }

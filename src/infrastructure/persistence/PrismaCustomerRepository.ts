@@ -26,7 +26,7 @@ export class PrismaCustomerRepository implements CustomerRepository {
         where: { id },
         data: {
           name: customer.getName(),
-          pw: customer.getPassword() || "",
+          pw: customer.getPassword() || '',
         },
       });
       return new Customer(record.name, record.pw, record.id);
@@ -34,7 +34,7 @@ export class PrismaCustomerRepository implements CustomerRepository {
       const record = await this.prisma.customers.create({
         data: {
           name: customer.getName(),
-          pw: customer.getPassword() || "",
+          pw: customer.getPassword() || '',
         },
       });
       return new Customer(record.name, record.pw, record.id);

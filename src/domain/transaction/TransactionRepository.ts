@@ -1,4 +1,4 @@
-import { Transaction } from "./Transaction";
+import { Transaction } from './Transaction';
 
 export interface TransactionRepository {
   findById(id: number): Promise<Transaction | null>;

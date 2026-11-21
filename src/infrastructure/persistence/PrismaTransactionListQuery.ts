@@ -13,7 +13,7 @@ export class PrismaTransactionListQuery implements TransactionListQuery {
     amount: number | null,
     date: Date | null,
     page: number,
-    limit: number
+    limit: number,
   ): Promise<TransactionListView> {
     const where: any = {
       customer_id: customerId,
@@ -39,7 +39,7 @@ export class PrismaTransactionListQuery implements TransactionListQuery {
     const [records, total] = await Promise.all([
       this.prisma.transactions.findMany({
         where,
-        orderBy: { date: "asc" },
+        orderBy: { date: 'asc' },
         skip,
         take: limit,
       }),
@@ -52,8 +52,8 @@ export class PrismaTransactionListQuery implements TransactionListQuery {
           record.id,
           record.customer_id,
           record.amount,
-          record.date.toISOString()
-        )
+          record.date.toISOString().split('T')[0],
+        ),
     );
 
     return new TransactionListView(views, total);

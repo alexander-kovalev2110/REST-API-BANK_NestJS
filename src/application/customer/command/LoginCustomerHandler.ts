@@ -23,7 +23,10 @@ export class LoginCustomerHandler implements ICommandHandler<LoginCustomerComman
     }
 
     if (command.password) {
-      const isValid = await this.passwordHasher.isValid(customer, command.password);
+      const isValid = await this.passwordHasher.isValid(
+        customer,
+        command.password,
+      );
       if (!isValid) {
         throw new InvalidCredentialsException();
       }

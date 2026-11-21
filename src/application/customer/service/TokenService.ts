@@ -1,4 +1,4 @@
-import { Customer } from "../../../domain/customer/Customer";
+import { Customer } from '../../../domain/customer/Customer';
 
 export interface TokenService {
   createToken(customer: Customer): string;

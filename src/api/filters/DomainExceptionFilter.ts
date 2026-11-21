@@ -1,17 +1,7 @@
-import { ExceptionFilter, Catch, ArgumentsHost } from '@nestjs/common';
-import { Response } from 'express';
-import { DomainException } from '../../domain/shared/DomainException';
+import { Catch } from '@nestjs/common';
+import { ApiExceptionFilter } from './ApiExceptionFilter';
 
-@Catch(DomainException)
-export class DomainExceptionFilter implements ExceptionFilter {
-  catch(exception: DomainException, host: ArgumentsHost) {
-    const ctx = host.switchToHttp();
-    const response = ctx.getResponse<Response>();
+@Catch()
+export class DomainExceptionFilter extends ApiExceptionFilter {}
 
-    response
-      .status(exception.statusCode)
-      .json({
-        error: exception.message,
-      });
-  }
-}
+export { ApiExceptionFilter };

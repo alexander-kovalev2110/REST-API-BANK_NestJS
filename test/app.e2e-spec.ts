@@ -1,10 +1,33 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import {
+  INestApplication,
+  ValidationPipe,
+  BadRequestException,
+  ValidationError,
+} from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
 import { PrismaService } from './../src/infrastructure/database/prisma.service';
 import { DomainExceptionFilter } from './../src/api/filters/DomainExceptionFilter';
+
+function getFirstErrorMessage(errors: ValidationError[]): string {
+  for (const err of errors) {
+    if (err.constraints) {
+      const messages = Object.values(err.constraints);
+      if (messages.length > 0) {
+        return messages[0];
+      }
+    }
+    if (err.children && err.children.length > 0) {
+      const childMsg = getFirstErrorMessage(err.children);
+      if (childMsg !== 'Validation failed.') {
+        return childMsg;
+      }
+    }
+  }
+  return 'Validation failed.';
+}
 
 describe('API E2E Tests', () => {
   let app: INestApplication<App>;
@@ -26,10 +49,13 @@ describe('API E2E Tests', () => {
       new ValidationPipe({
         transform: true,
         whitelist: true,
+        exceptionFactory: (errors: ValidationError[]) => {
+          return new BadRequestException(getFirstErrorMessage(errors));
+        },
       }),
     );
     app.useGlobalFilters(new DomainExceptionFilter());
-    
+
     await app.init();
     prisma = moduleFixture.get<PrismaService>(PrismaService);
   });
@@ -65,11 +91,13 @@ describe('API E2E Tests', () => {
       expect(typeof response.body.token).toBe('string');
     });
 
-    it('POST /customers/register - should fail with 400 if user already exists', async () => {
-      await request(app.getHttpServer())
+    it('POST /customers/register - should fail with 409 if user already exists', async () => {
+      const response = await request(app.getHttpServer())
         .post('/customers/register')
         .send({ name: username, password })
-        .expect(400);
+        .expect(409);
+
+      expect(response.body).toEqual({ error: 'Customer already exists.' });
     });
 
     it('POST /customers/login - should authenticate customer and return token', async () => {
@@ -131,8 +159,11 @@ describe('API E2E Tests', () => {
         .set('Authorization', `Bearer ${token}`)
         .expect(200);
 
-      expect(response.body.transactionId).toBe(transactionId);
-      expect(response.body.amount).toBe(150.0);
+      expect(response.body).toHaveProperty('transactions');
+      expect(response.body).toHaveProperty('total');
+      expect(response.body.total).toBe(1);
+      expect(response.body.transactions[0].transactionId).toBe(transactionId);
+      expect(response.body.transactions[0].amount).toBe(150.0);
     });
 
     it('PATCH /transactions/:id - should update the transaction amount', async () => {
@@ -142,8 +173,11 @@ describe('API E2E Tests', () => {
         .send({ amount: 200.0 })
         .expect(200);
 
-      expect(response.body.transactionId).toBe(transactionId);
-      expect(response.body.amount).toBe(200.0);
+      expect(response.body).toHaveProperty('transactions');
+      expect(response.body).toHaveProperty('total');
+      expect(response.body.total).toBe(1);
+      expect(response.body.transactions[0].transactionId).toBe(transactionId);
+      expect(response.body.transactions[0].amount).toBe(200.0);
     });
 
     it('DELETE /transactions/:id - should delete the transaction', async () => {
@@ -152,8 +186,7 @@ describe('API E2E Tests', () => {
         .set('Authorization', `Bearer ${token}`)
         .expect(200);
 
-      expect(response.body).toEqual({ success: true });
+      expect(response.body).toEqual({ transactions: [], total: 0 });
     });
   });
 });
-

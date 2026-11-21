@@ -1,24 +1,24 @@
-import { CreateTransactionCommand } from "./command/CreateTransactionCommand";
-import { CreateTransactionHandler } from "./command/CreateTransactionHandler";
-import { UpdateTransactionCommand } from "./command/UpdateTransactionCommand";
-import { UpdateTransactionHandler } from "./command/UpdateTransactionHandler";
-import { DeleteTransactionCommand } from "./command/DeleteTransactionCommand";
-import { DeleteTransactionHandler } from "./command/DeleteTransactionHandler";
-import { GetTransactionQuery } from "./query/GetTransactionQuery";
-import { GetTransactionHandler } from "./query/GetTransactionHandler";
-import { GetTransactionListQuery } from "./query/GetTransactionListQuery";
-import { GetTransactionListHandler } from "./query/GetTransactionListHandler";
-import { Customer } from "../../domain/customer/Customer";
-import { Transaction } from "../../domain/transaction/Transaction";
-import { TransactionRepository } from "../../domain/transaction/TransactionRepository";
-import { TransactionQuery } from "./service/TransactionQuery";
-import { TransactionListQuery } from "./service/TransactionListQuery";
-import { TransactionView } from "./DTO/TransactionView";
-import { TransactionListView } from "./DTO/TransactionListView";
-import { TransactionNotFoundException } from "../../domain/transaction/exceptions/TransactionNotFoundException";
-import { AccessDeniedException } from "../../domain/shared/AccessDeniedException";
+import { CreateTransactionCommand } from './command/CreateTransactionCommand';
+import { CreateTransactionHandler } from './command/CreateTransactionHandler';
+import { UpdateTransactionCommand } from './command/UpdateTransactionCommand';
+import { UpdateTransactionHandler } from './command/UpdateTransactionHandler';
+import { DeleteTransactionCommand } from './command/DeleteTransactionCommand';
+import { DeleteTransactionHandler } from './command/DeleteTransactionHandler';
+import { GetTransactionQuery } from './query/GetTransactionQuery';
+import { GetTransactionHandler } from './query/GetTransactionHandler';
+import { GetTransactionListQuery } from './query/GetTransactionListQuery';
+import { GetTransactionListHandler } from './query/GetTransactionListHandler';
+import { Customer } from '../../domain/customer/Customer';
+import { Transaction } from '../../domain/transaction/Transaction';
+import { TransactionRepository } from '../../domain/transaction/TransactionRepository';
+import { TransactionQuery } from './service/TransactionQuery';
+import { TransactionListQuery } from './service/TransactionListQuery';
+import { TransactionView } from './DTO/TransactionView';
+import { TransactionListView } from './DTO/TransactionListView';
+import { TransactionNotFoundException } from '../../domain/transaction/exceptions/TransactionNotFoundException';
+import { AccessDeniedException } from '../../domain/shared/AccessDeniedException';
 
-describe("TransactionServiceTest", () => {
+describe('TransactionServiceTest', () => {
   let transactionRepo: jest.Mocked<TransactionRepository>;
   let transactionQuery: jest.Mocked<TransactionQuery>;
   let transactionListQuery: jest.Mocked<TransactionListQuery>;
@@ -29,22 +29,22 @@ describe("TransactionServiceTest", () => {
   let getHandler: GetTransactionHandler;
   let getListHandler: GetTransactionListHandler;
 
-  const customer = new Customer("alex_k", "hash", 1);
+  const customer = new Customer('alex_k', 'hash', 1);
 
   beforeEach(() => {
     transactionRepo = {
       findById: jest.fn(),
       save: jest.fn(),
       delete: jest.fn(),
-    } as any;
+    };
 
     transactionQuery = {
       getById: jest.fn(),
-    } as any;
+    };
 
     transactionListQuery = {
       getList: jest.fn(),
-    } as any;
+    };
 
     createHandler = new CreateTransactionHandler(transactionRepo);
     updateHandler = new UpdateTransactionHandler(transactionRepo);
@@ -53,7 +53,7 @@ describe("TransactionServiceTest", () => {
     getListHandler = new GetTransactionListHandler(transactionListQuery);
   });
 
-  test("CreateTransactionSuccess", async () => {
+  test('CreateTransactionSuccess', async () => {
     const command = new CreateTransactionCommand(customer, 100.0);
     transactionRepo.save.mockImplementation(async (t: Transaction) => {
       return new Transaction(t.getCustomer(), t.getAmount(), t.getDate(), 42);
@@ -68,7 +68,7 @@ describe("TransactionServiceTest", () => {
     expect(transactionRepo.save).toHaveBeenCalledTimes(1);
   });
 
-  test("UpdateTransactionSuccess", async () => {
+  test('UpdateTransactionSuccess', async () => {
     const existing = new Transaction(customer, 50.0, new Date(), 42);
     transactionRepo.findById.mockResolvedValue(existing);
     transactionRepo.save.mockImplementation(async (t: Transaction) => t);
@@ -76,27 +76,33 @@ describe("TransactionServiceTest", () => {
     const command = new UpdateTransactionCommand(customer, 42, 120.0);
     const result = await updateHandler.execute(command);
 
-    expect(result.amount).toBe(120.0);
+    expect(result).toBeInstanceOf(TransactionListView);
+    expect(result.total).toBe(1);
+    expect(result.transactions[0].amount).toBe(120.0);
     expect(existing.getAmount()).toBe(120.0);
   });
 
-  test("UpdateTransactionNotFound", async () => {
+  test('UpdateTransactionNotFound', async () => {
     transactionRepo.findById.mockResolvedValue(null);
 
     const command = new UpdateTransactionCommand(customer, 42, 120.0);
-    await expect(updateHandler.execute(command)).rejects.toThrow(TransactionNotFoundException);
+    await expect(updateHandler.execute(command)).rejects.toThrow(
+      TransactionNotFoundException,
+    );
   });
 
-  test("UpdateTransactionAccessDenied", async () => {
-    const foreignCustomer = new Customer("other", "hash", 2);
+  test('UpdateTransactionAccessDenied', async () => {
+    const foreignCustomer = new Customer('other', 'hash', 2);
     const existing = new Transaction(foreignCustomer, 50.0, new Date(), 42);
     transactionRepo.findById.mockResolvedValue(existing);
 
     const command = new UpdateTransactionCommand(customer, 42, 120.0);
-    await expect(updateHandler.execute(command)).rejects.toThrow(AccessDeniedException);
+    await expect(updateHandler.execute(command)).rejects.toThrow(
+      AccessDeniedException,
+    );
   });
 
-  test("DeleteTransactionSuccess", async () => {
+  test('DeleteTransactionSuccess', async () => {
     const existing = new Transaction(customer, 50.0, new Date(), 42);
     transactionRepo.findById.mockResolvedValue(existing);
     transactionRepo.delete.mockResolvedValue();
@@ -104,33 +110,43 @@ describe("TransactionServiceTest", () => {
     const command = new DeleteTransactionCommand(customer, 42);
     const result = await deleteHandler.execute(command);
 
-    expect(result.success).toBe(true);
+    expect(result).toBeInstanceOf(TransactionListView);
+    expect(result.total).toBe(0);
+    expect(result.transactions).toEqual([]);
     expect(transactionRepo.delete).toHaveBeenCalledWith(existing);
   });
 
-  test("GetTransactionSuccess", async () => {
+  test('GetTransactionSuccess', async () => {
     const query = new GetTransactionQuery(customer, 42);
-    const view = new TransactionView(42, 1, 100.0, new Date().toISOString());
-    transactionQuery.getById.mockResolvedValue(view);
+    const dateStr = new Date().toISOString().split('T')[0];
+    const view = new TransactionView(42, 1, 100.0, dateStr);
+    const list = new TransactionListView([view], 1);
+    transactionQuery.getById.mockResolvedValue(list);
 
     const result = await getHandler.execute(query);
 
-    expect(result).toBe(view);
+    expect(result).toBe(list);
     expect(transactionQuery.getById).toHaveBeenCalledWith(42, 1);
   });
 
-  test("GetTransactionList", async () => {
+  test('GetTransactionList', async () => {
     const date = new Date();
     const query = new GetTransactionListQuery(customer, 100.0, date, 1, 10);
     const list = new TransactionListView(
       [new TransactionView(42, 1, 100.0, date.toISOString())],
-      1
+      1,
     );
     transactionListQuery.getList.mockResolvedValue(list);
 
     const result = await getListHandler.execute(query);
 
     expect(result).toBe(list);
-    expect(transactionListQuery.getList).toHaveBeenCalledWith(1, 100.0, date, 1, 10);
+    expect(transactionListQuery.getList).toHaveBeenCalledWith(
+      1,
+      100.0,
+      date,
+      1,
+      10,
+    );
   });
 });

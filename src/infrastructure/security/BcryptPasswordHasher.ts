@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { PasswordHasher } from "../../application/customer/service/PasswordHasher";
-import { Customer } from "../../domain/customer/Customer";
-import * as bcrypt from "bcryptjs";
+import { PasswordHasher } from '../../application/customer/service/PasswordHasher';
+import { Customer } from '../../domain/customer/Customer';
+import * as bcrypt from 'bcryptjs';
 
 @Injectable()
 export class BcryptPasswordHasher implements PasswordHasher {
@@ -14,7 +14,7 @@ export class BcryptPasswordHasher implements PasswordHasher {
     if (!hash) return false;
 
     // Replace PHP's $2y$ blowfish prefix with $2a$ if needed, but bcryptjs supports $2y$ natively as well.
-    const normalizedHash = hash.replace(/^\$2y\$/, "$2a$");
+    const normalizedHash = hash.replace(/^\$2y\$/, '$2a$');
     return bcrypt.compare(password, normalizedHash);
   }
 }

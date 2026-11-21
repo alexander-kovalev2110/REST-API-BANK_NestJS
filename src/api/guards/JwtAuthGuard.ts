@@ -1,4 +1,11 @@
-import { CanActivate, ExecutionContext, Inject, Injectable, HttpException, HttpStatus } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  Inject,
+  Injectable,
+  HttpException,
+  HttpStatus,
+} from '@nestjs/common';
 import * as jwt from 'jsonwebtoken';
 import type { CustomerRepository } from '../../domain/customer/CustomerRepository';
 
@@ -13,7 +20,10 @@ export class JwtAuthGuard implements CanActivate {
     const request = context.switchToHttp().getRequest();
     const authHeader = request.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      throw new HttpException({ error: 'JWT Token not found' }, HttpStatus.UNAUTHORIZED);
+      throw new HttpException(
+        { error: 'JWT Token not found' },
+        HttpStatus.UNAUTHORIZED,
+      );
     }
 
     const token = authHeader.substring(7);
@@ -24,13 +34,19 @@ export class JwtAuthGuard implements CanActivate {
 
       const customer = await this.customerRepository.findByName(username);
       if (!customer) {
-        throw new HttpException({ error: 'User not found.' }, HttpStatus.UNAUTHORIZED);
+        throw new HttpException(
+          { error: 'User not found.' },
+          HttpStatus.UNAUTHORIZED,
+        );
       }
 
       request.user = customer;
       return true;
     } catch (err) {
-      throw new HttpException({ error: 'Invalid JWT Token' }, HttpStatus.UNAUTHORIZED);
+      throw new HttpException(
+        { error: 'Invalid JWT Token' },
+        HttpStatus.UNAUTHORIZED,
+      );
     }
   }
 }

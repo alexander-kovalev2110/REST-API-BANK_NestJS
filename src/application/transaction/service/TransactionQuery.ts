@@ -1,5 +1,5 @@
-import { TransactionView } from "../DTO/TransactionView";
+import { TransactionListView } from '../DTO/TransactionListView';
 
 export interface TransactionQuery {
-  getById(id: number, customerId: number): Promise<TransactionView>;
+  getById(id: number, customerId: number): Promise<TransactionListView>;
 }

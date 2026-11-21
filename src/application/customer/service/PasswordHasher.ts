@@ -1,4 +1,4 @@
-import { Customer } from "../../../domain/customer/Customer";
+import { Customer } from '../../../domain/customer/Customer';
 
 export interface PasswordHasher {
   hash(password: string): Promise<string>;

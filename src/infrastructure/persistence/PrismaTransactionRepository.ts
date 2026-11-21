@@ -15,7 +15,11 @@ export class PrismaTransactionRepository implements TransactionRepository {
     });
     if (!record) return null;
 
-    const customer = new Customer(record.customers.name, record.customers.pw, record.customers.id);
+    const customer = new Customer(
+      record.customers.name,
+      record.customers.pw,
+      record.customers.id,
+    );
     return new Transaction(customer, record.amount, record.date, record.id);
   }
 
@@ -31,7 +35,11 @@ export class PrismaTransactionRepository implements TransactionRepository {
         },
         include: { customers: true },
       });
-      const customer = new Customer(record.customers.name, record.customers.pw, record.customers.id);
+      const customer = new Customer(
+        record.customers.name,
+        record.customers.pw,
+        record.customers.id,
+      );
       return new Transaction(customer, record.amount, record.date, record.id);
     } else {
       const record = await this.prisma.transactions.create({
@@ -42,7 +50,11 @@ export class PrismaTransactionRepository implements TransactionRepository {
         },
         include: { customers: true },
       });
-      const customer = new Customer(record.customers.name, record.customers.pw, record.customers.id);
+      const customer = new Customer(
+        record.customers.name,
+        record.customers.pw,
+        record.customers.id,
+      );
       return new Transaction(customer, record.amount, record.date, record.id);
     }
   }

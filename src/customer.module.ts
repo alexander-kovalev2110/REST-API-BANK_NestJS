@@ -27,10 +27,6 @@ import { JWTTokenService } from './infrastructure/security/JWTTokenService';
       useClass: JWTTokenService,
     },
   ],
-  exports: [
-    'CustomerRepository',
-    'PasswordHasher',
-    'TokenService',
-  ],
+  exports: ['CustomerRepository', 'PasswordHasher', 'TokenService'],
 })
 export class CustomerModule {}

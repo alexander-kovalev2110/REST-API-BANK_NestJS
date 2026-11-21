@@ -3,6 +3,6 @@ export class TransactionView {
     public readonly transactionId: number,
     public readonly customerId: number,
     public readonly amount: number,
-    public readonly date: string
+    public readonly date: string,
   ) {}
 }

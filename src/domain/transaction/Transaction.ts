@@ -1,4 +1,4 @@
-import { Customer } from "../customer/Customer";
+import { Customer } from '../customer/Customer';
 
 export class Transaction {
   private id?: number;

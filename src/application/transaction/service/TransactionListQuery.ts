@@ -1,4 +1,4 @@
-import { TransactionListView } from "../DTO/TransactionListView";
+import { TransactionListView } from '../DTO/TransactionListView';
 
 export interface TransactionListQuery {
   getList(
@@ -6,6 +6,6 @@ export interface TransactionListQuery {
     amount: number | null,
     date: Date | null,
     page: number,
-    limit: number
+    limit: number,
   ): Promise<TransactionListView>;
 }

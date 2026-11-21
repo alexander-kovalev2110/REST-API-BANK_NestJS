@@ -1,4 +1,11 @@
-import { Controller, Post, Body, HttpCode, HttpStatus, Inject } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  HttpCode,
+  HttpStatus,
+  Inject,
+} from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
 import { RegisterRequest } from '../DTO/RegisterRequest';
 import { LoginRequest } from '../DTO/LoginRequest';
@@ -19,9 +26,10 @@ export class CustomerController {
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
   async register(@Body() dto: RegisterRequest): Promise<AuthView> {
-    const customer = await this.commandBus.execute<RegisterCustomerCommand, Customer>(
-      new RegisterCustomerCommand(dto.name, dto.password),
-    );
+    const customer = await this.commandBus.execute<
+      RegisterCustomerCommand,
+      Customer
+    >(new RegisterCustomerCommand(dto.name, dto.password));
     const token = this.tokenService.createToken(customer);
     return new AuthView(token);
   }
@@ -29,9 +37,10 @@ export class CustomerController {
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(@Body() dto: LoginRequest): Promise<AuthView> {
-    const customer = await this.commandBus.execute<LoginCustomerCommand, Customer>(
-      new LoginCustomerCommand(dto.name, dto.password),
-    );
+    const customer = await this.commandBus.execute<
+      LoginCustomerCommand,
+      Customer
+    >(new LoginCustomerCommand(dto.name, dto.password));
     const token = this.tokenService.createToken(customer);
     return new AuthView(token);
   }
