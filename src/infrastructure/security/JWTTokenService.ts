@@ -8,7 +8,11 @@ export class JWTTokenService implements TokenService {
   private readonly secret: string;
 
   constructor() {
-    this.secret = process.env.JWT_SECRET || 'secret123';
+    const secret = process.env.JWT_SECRET;
+    if (!secret || secret.length < 32) {
+      throw new Error('JWT_SECRET must be configured and contain at least 32 characters.');
+    }
+    this.secret = secret;
   }
 
   public createToken(customer: Customer): string {

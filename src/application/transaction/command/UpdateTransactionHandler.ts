@@ -4,7 +4,6 @@ import { TransactionView } from '../DTO/TransactionView';
 import { TransactionListView } from '../DTO/TransactionListView';
 import type { TransactionRepository } from '../../../domain/transaction/TransactionRepository';
 import { TransactionNotFoundException } from '../../../domain/transaction/exceptions/TransactionNotFoundException';
-import { AccessDeniedException } from '../../../domain/shared/AccessDeniedException';
 import { Inject } from '@nestjs/common';
 
 @CommandHandler(UpdateTransactionCommand)
@@ -27,20 +26,24 @@ export class UpdateTransactionHandler
     }
 
     if (transaction.getCustomer().getId() !== command.customer.getId()) {
-      throw new AccessDeniedException(
-        'Cannot update transaction of another customer.',
-      );
+      throw new TransactionNotFoundException(command.transactionId);
     }
 
     transaction.changeAmount(command.amount);
 
-    const saved = await this.transactionRepository.save(transaction);
+    const saved = await this.transactionRepository.updateOwned(
+      transaction,
+      command.customer.getId()!,
+    );
+    if (!saved) {
+      throw new TransactionNotFoundException(command.transactionId);
+    }
 
     const view = new TransactionView(
       saved.getId()!,
       saved.getCustomer().getId()!,
       saved.getAmount(),
-      saved.getDate().toISOString().split('T')[0],
+      saved.getDate().toISOString(),
     );
 
     return new TransactionListView([view], 1);

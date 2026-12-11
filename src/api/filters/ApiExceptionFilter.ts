@@ -57,6 +57,14 @@ export class ApiExceptionFilter implements ExceptionFilter {
       return;
     }
 
+    if (exception instanceof Error && exception.message.includes('JWT_SECRET')) {
+      this.logger.error(exception.message);
+      response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
+        error: 'Server authentication is not configured.',
+      });
+      return;
+    }
+
     // 3. All other unhandled exceptions (500)
     this.logger.error('Unhandled exception:', exception);
     response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({

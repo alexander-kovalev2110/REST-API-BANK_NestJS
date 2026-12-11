@@ -3,7 +3,6 @@ import { DeleteTransactionCommand } from './DeleteTransactionCommand';
 import { TransactionListView } from '../DTO/TransactionListView';
 import type { TransactionRepository } from '../../../domain/transaction/TransactionRepository';
 import { TransactionNotFoundException } from '../../../domain/transaction/exceptions/TransactionNotFoundException';
-import { AccessDeniedException } from '../../../domain/shared/AccessDeniedException';
 import { Inject } from '@nestjs/common';
 
 @CommandHandler(DeleteTransactionCommand)
@@ -26,12 +25,16 @@ export class DeleteTransactionHandler
     }
 
     if (transaction.getCustomer().getId() !== command.customer.getId()) {
-      throw new AccessDeniedException(
-        'Cannot delete transaction of another customer.',
-      );
+      throw new TransactionNotFoundException(command.transactionId);
     }
 
-    await this.transactionRepository.delete(transaction);
+    const deleted = await this.transactionRepository.deleteOwned(
+      command.transactionId,
+      command.customer.getId()!,
+    );
+    if (!deleted) {
+      throw new TransactionNotFoundException(command.transactionId);
+    }
 
     return new TransactionListView([], 0);
   }

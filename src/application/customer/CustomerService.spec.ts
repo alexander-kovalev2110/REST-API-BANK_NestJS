@@ -6,7 +6,6 @@ import { Customer } from '../../domain/customer/Customer';
 import { CustomerRepository } from '../../domain/customer/CustomerRepository';
 import { PasswordHasher } from './service/PasswordHasher';
 import { CustomerAlreadyExistsException } from '../../domain/customer/exceptions/CustomerAlreadyExistsException';
-import { CustomerNotFoundException } from '../../domain/customer/exceptions/CustomerNotFoundException';
 import { InvalidCredentialsException } from '../../domain/customer/exceptions/InvalidCredentialsException';
 
 describe('CustomerServiceTest', () => {
@@ -78,7 +77,7 @@ describe('CustomerServiceTest', () => {
     customerRepo.findByName.mockResolvedValue(null);
 
     await expect(loginHandler.execute(command)).rejects.toThrow(
-      CustomerNotFoundException,
+      InvalidCredentialsException,
     );
   });
 

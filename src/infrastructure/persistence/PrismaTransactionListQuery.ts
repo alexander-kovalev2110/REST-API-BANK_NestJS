@@ -51,8 +51,8 @@ export class PrismaTransactionListQuery implements TransactionListQuery {
         new TransactionView(
           record.id,
           record.customer_id,
-          record.amount,
-          record.date.toISOString().split('T')[0],
+          Number(record.amount),
+          record.date.toISOString(),
         ),
     );
 

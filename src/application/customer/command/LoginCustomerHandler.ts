@@ -3,7 +3,6 @@ import { LoginCustomerCommand } from './LoginCustomerCommand';
 import { Customer } from '../../../domain/customer/Customer';
 import type { CustomerRepository } from '../../../domain/customer/CustomerRepository';
 import type { PasswordHasher } from '../service/PasswordHasher';
-import { CustomerNotFoundException } from '../../../domain/customer/exceptions/CustomerNotFoundException';
 import { InvalidCredentialsException } from '../../../domain/customer/exceptions/InvalidCredentialsException';
 import { Inject } from '@nestjs/common';
 
@@ -19,7 +18,7 @@ export class LoginCustomerHandler implements ICommandHandler<LoginCustomerComman
   async execute(command: LoginCustomerCommand): Promise<Customer> {
     const customer = await this.customerRepository.findByName(command.name);
     if (!customer) {
-      throw new CustomerNotFoundException();
+      throw new InvalidCredentialsException();
     }
 
     if (command.password) {

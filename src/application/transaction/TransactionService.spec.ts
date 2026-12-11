@@ -16,7 +16,6 @@ import { TransactionListQuery } from './service/TransactionListQuery';
 import { TransactionView } from './DTO/TransactionView';
 import { TransactionListView } from './DTO/TransactionListView';
 import { TransactionNotFoundException } from '../../domain/transaction/exceptions/TransactionNotFoundException';
-import { AccessDeniedException } from '../../domain/shared/AccessDeniedException';
 
 describe('TransactionServiceTest', () => {
   let transactionRepo: jest.Mocked<TransactionRepository>;
@@ -35,7 +34,8 @@ describe('TransactionServiceTest', () => {
     transactionRepo = {
       findById: jest.fn(),
       save: jest.fn(),
-      delete: jest.fn(),
+      updateOwned: jest.fn(),
+      deleteOwned: jest.fn(),
     };
 
     transactionQuery = {
@@ -61,17 +61,18 @@ describe('TransactionServiceTest', () => {
 
     const result = await createHandler.execute(command);
 
-    expect(result).toBeInstanceOf(TransactionView);
-    expect(result.transactionId).toBe(42);
-    expect(result.customerId).toBe(1);
-    expect(result.amount).toBe(100.0);
+    expect(result).toBeInstanceOf(TransactionListView);
+    expect(result.total).toBe(1);
+    expect(result.transactions[0].transactionId).toBe(42);
+    expect(result.transactions[0].customerId).toBe(1);
+    expect(result.transactions[0].amount).toBe(100.0);
     expect(transactionRepo.save).toHaveBeenCalledTimes(1);
   });
 
   test('UpdateTransactionSuccess', async () => {
     const existing = new Transaction(customer, 50.0, new Date(), 42);
     transactionRepo.findById.mockResolvedValue(existing);
-    transactionRepo.save.mockImplementation(async (t: Transaction) => t);
+    transactionRepo.updateOwned.mockImplementation(async (t: Transaction) => t);
 
     const command = new UpdateTransactionCommand(customer, 42, 120.0);
     const result = await updateHandler.execute(command);
@@ -91,21 +92,21 @@ describe('TransactionServiceTest', () => {
     );
   });
 
-  test('UpdateTransactionAccessDenied', async () => {
+  test('UpdateTransactionOwnedByAnotherCustomerIsNotFound', async () => {
     const foreignCustomer = new Customer('other', 'hash', 2);
     const existing = new Transaction(foreignCustomer, 50.0, new Date(), 42);
     transactionRepo.findById.mockResolvedValue(existing);
 
     const command = new UpdateTransactionCommand(customer, 42, 120.0);
     await expect(updateHandler.execute(command)).rejects.toThrow(
-      AccessDeniedException,
+      TransactionNotFoundException,
     );
   });
 
   test('DeleteTransactionSuccess', async () => {
     const existing = new Transaction(customer, 50.0, new Date(), 42);
     transactionRepo.findById.mockResolvedValue(existing);
-    transactionRepo.delete.mockResolvedValue();
+    transactionRepo.deleteOwned.mockResolvedValue(true);
 
     const command = new DeleteTransactionCommand(customer, 42);
     const result = await deleteHandler.execute(command);
@@ -113,12 +114,12 @@ describe('TransactionServiceTest', () => {
     expect(result).toBeInstanceOf(TransactionListView);
     expect(result.total).toBe(0);
     expect(result.transactions).toEqual([]);
-    expect(transactionRepo.delete).toHaveBeenCalledWith(existing);
+    expect(transactionRepo.deleteOwned).toHaveBeenCalledWith(42, 1);
   });
 
   test('GetTransactionSuccess', async () => {
     const query = new GetTransactionQuery(customer, 42);
-    const dateStr = new Date().toISOString().split('T')[0];
+    const dateStr = new Date().toISOString();
     const view = new TransactionView(42, 1, 100.0, dateStr);
     const list = new TransactionListView([view], 1);
     transactionQuery.getById.mockResolvedValue(list);

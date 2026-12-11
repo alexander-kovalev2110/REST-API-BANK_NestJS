@@ -23,7 +23,6 @@ import { UpdateTransactionCommand } from '../../application/transaction/command/
 import { DeleteTransactionCommand } from '../../application/transaction/command/DeleteTransactionCommand';
 import { GetTransactionQuery } from '../../application/transaction/query/GetTransactionQuery';
 import { GetTransactionListQuery } from '../../application/transaction/query/GetTransactionListQuery';
-import { TransactionView } from '../../application/transaction/DTO/TransactionView';
 import { TransactionListView } from '../../application/transaction/DTO/TransactionListView';
 
 @Controller('transactions')
@@ -39,8 +38,8 @@ export class TransactionController {
   async create(
     @CurrentUser() customer: Customer,
     @Body() dto: AmountTransactionRequest,
-  ): Promise<TransactionView> {
-    return this.commandBus.execute<CreateTransactionCommand, TransactionView>(
+  ): Promise<TransactionListView> {
+    return this.commandBus.execute<CreateTransactionCommand, TransactionListView>(
       new CreateTransactionCommand(customer, dto.amount),
     );
   }

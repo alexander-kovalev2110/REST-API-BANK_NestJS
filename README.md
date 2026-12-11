@@ -158,3 +158,9 @@ Backend is responsible for:
 *   Validating all input parameter structures.
 *   Providing clean port-adapter boundaries for ease of testing.
 *   Returning structured contracts instead of raw internal database records.
+
+## Configuration and data compatibility
+
+Copy .env.example to .env and provide a database URL, a generated JWT_SECRET (for example, openssl rand -base64 48), and comma-separated CORS_ALLOWED_ORIGINS. Start scripts load .env using Node's --env-file option (Node 20.6 or newer). The application refuses a missing or weak JWT secret. Keep .env out of source control.
+
+The shared schema migration is owned by the PHP backend repository. Apply it there exactly once to the shared database before deploying this server; do not run Prisma schema migrations against the shared database. Prisma maps the amount column as DECIMAL(14, 2). Amounts are limited to two decimal places and 999999999999.99. Responses use a shared transaction-list shape and UTC ISO-8601 timestamps. Registration requires 12–72 characters (maximum 72 UTF-8 bytes); login errors do not reveal whether a username exists.

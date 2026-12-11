@@ -5,6 +5,7 @@ import {
   Injectable,
   HttpException,
   HttpStatus,
+  InternalServerErrorException,
 } from '@nestjs/common';
 import * as jwt from 'jsonwebtoken';
 import type { CustomerRepository } from '../../domain/customer/CustomerRepository';
@@ -27,8 +28,11 @@ export class JwtAuthGuard implements CanActivate {
     }
 
     const token = authHeader.substring(7);
+    const secret = process.env.JWT_SECRET;
+    if (!secret || secret.length < 32) {
+      throw new InternalServerErrorException('Server authentication is not configured.');
+    }
     try {
-      const secret = process.env.JWT_SECRET || 'secret123';
       const decoded: any = jwt.verify(token, secret);
       const username = decoded.username;
 

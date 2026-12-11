@@ -24,7 +24,7 @@ model doctrine_migration_versions {
 model transactions {
   id          Int       @id @default(autoincrement())
   customer_id Int
-  amount      Float
+  amount      Decimal   @db.Decimal(14, 2)
   date        DateTime  @db.DateTime(0)
   customers   customers @relation(fields: [customer_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_EAA81A4C9395C3F3")
 
