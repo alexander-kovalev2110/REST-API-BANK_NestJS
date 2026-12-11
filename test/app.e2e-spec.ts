@@ -35,7 +35,7 @@ describe('API E2E Tests', () => {
   let prisma: PrismaService;
 
   const username = `e2e_user_${Date.now()}`;
-  const password = 'Password123';
+  const password = 'Password1234';
   let token: string;
   let transactionId: number;
 
@@ -110,11 +110,13 @@ describe('API E2E Tests', () => {
       token = response.body.token;
     });
 
-    it('POST /customers/login - should fail with 404 for non-existent user', async () => {
-      await request(app.getHttpServer())
+    it('POST /customers/login - should fail with 401 for non-existent user', async () => {
+      const response = await request(app.getHttpServer())
         .post('/customers/login')
         .send({ name: 'non_existent_user', password })
-        .expect(404);
+        .expect(401);
+
+      expect(response.body).toEqual({ error: 'Invalid credentials.' });
     });
   });
 
@@ -133,12 +135,15 @@ describe('API E2E Tests', () => {
         .send({ amount: 150.0 })
         .expect(201);
 
-      expect(response.body).toHaveProperty('transactionId');
-      expect(response.body).toHaveProperty('customerId');
-      expect(response.body.amount).toBe(150.0);
-      expect(response.body).toHaveProperty('date');
+      expect(response.body).toHaveProperty('transactions');
+      expect(response.body).toHaveProperty('total');
+      expect(response.body.total).toBe(1);
+      expect(response.body.transactions[0]).toHaveProperty('transactionId');
+      expect(response.body.transactions[0]).toHaveProperty('customerId');
+      expect(response.body.transactions[0].amount).toBe(150.0);
+      expect(response.body.transactions[0]).toHaveProperty('date');
 
-      transactionId = response.body.transactionId;
+      transactionId = response.body.transactions[0].transactionId;
     });
 
     it('GET /transactions - should return list of user transactions', async () => {
